@@ -39,3 +39,5 @@ Alternatively, `uv venv .venv` and `uv pip install --python .venv/bin/python -r 
 | General fixed-count Good–Turing and exact minimax claims | Not established here |
 
 A targeted literature check verified the principal antecedents, but this repository does not claim an exhaustive priority search or external peer review. No journal or preprint submission is implied by repository publication.
+
+[October 2026 research sources and verification code](research/2026-10/README.md).

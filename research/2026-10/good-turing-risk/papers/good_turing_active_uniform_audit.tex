@@ -1,0 +1,884 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\emergencystretch=3em
+
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ones}{\mathbf 1}
+\newcommand{\Pois}{\mathrm{Pois}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\DeltaN}{\Delta_{n-1}}
+\newcommand{\GT}{\mathrm{GT}}
+\newcommand{\Poi}{\mathrm{P}}
+\newcommand{\fix}{\mathrm{fix}}
+\newcommand{\unif}{\mathrm{unif}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\off}{\mathrm{off}}
+\newcommand{\eps}{\varepsilon}
+
+\title{Active-Uniform Methods for Good--Turing MSE\\
+\large An audited research draft on fixed-count thresholds and Poissonized least-favorable laws}
+\author{Working draft}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This draft audits three proposed Good--Turing problems.  The audit separates exact identities and theorems from reductions that still require a global active-uniform certificate.  For fixed sample size $t$ and alphabet bound $n$ we first derive an exact pairwise formula for the mean squared error of the ordinary Good--Turing missing-mass estimator.  The formula is the correct starting point for a crossing plus structured-perturbation proof: active coordinates satisfy one frozen marginal equation and repeated plateau values are constrained by balanced perturbations.  We give this proof mechanism in a reusable form and identify the remaining exact finite-sample certificate as a finite-dimensional active-uniform conjecture.
+
+For the fixed-count one-heavy branch we derive the analogue of the Poissonized Good--Turing MSE threshold.  The covariance term changes the leading constant: the real branch threshold has leading term $u_0 n$, where
+\[
+  e^{u_0}(u_0^2-u_0-1)=2(u_0-1),
+  \qquad u_0=1.7282792168070665\ldots .
+\]
+The full expansion is recursively determined; the first terms are
+\[
+\begin{aligned}
+  T_n={}&u_0 n+1.8042321434270760\sqrt n
+  -0.6299873471173030\\
+  &{}-1.0835640157919606 n^{-1/2}
+  +0.7040866491233230 n^{-1}+O(n^{-3/2}).
+\end{aligned}
+\]
+We give an exact two-candidate integer rule in terms of a one-dimensional branch comparison.
+
+Under Poissonization, generalized fixed-weight Good--Turing estimators have an exact vector-separable MSE.  Least-favorable laws are finite-level frozen-kernel laws: positive active scaled masses solve one scalar equation, inactive coordinates satisfy one boundary inequality, and repeated active levels can occur only on concave branches of the frozen kernel.  For finite-order estimators this gives an explicit exponential-polynomial root-count bound.  Ordinary Good--Turing is the special unbiased case with kernel $\phi(z)=z(z+1)e^{-z}$; its Poissonized phase transition is uniform versus one-heavy and has the golden-ratio expansion.  Fixed-count de-Poissonization is proved under the usual strictness and nondegeneracy hypotheses.  The final section records related open problems and connections with the active-support themes in the accompanying missing-mass draft.
+\end{abstract}
+
+\tableofcontents
+
+\section{Audit summary and notation}
+
+Let $X_1,\ldots,X_t$ be an i.i.d. sample from a distribution
+$p=(p_1,\ldots,p_n)$ on an alphabet of size at most $n$.  Write
+\[
+  N_i=\#\{j:X_j=i\},
+  \qquad
+  M_0=\sum_{i=1}^n p_i\ones\{N_i=0\},
+  \qquad
+  \widehat M_0=\frac1t\sum_{i=1}^n\ones\{N_i=1\}.
+\]
+The risk studied here is
+\[
+  R_{n,t}^{\fix}(p)=\E_p(\widehat M_0-M_0)^2.
+\]
+For Poissonization we replace the multinomial count vector by independent
+$N_i\sim\Pois(tp_i)$ and write the corresponding risk as
+$R_{n,t}^{\Poi}(p)$.
+
+\subsection*{What the audit changes}
+
+The earlier working note correctly identified the active-uniform mechanism, but some statements were too strong.  The exact fixed-count MSE is not vector-separable; it has a symmetric pair interaction.  Consequently, a complete exact finite-sample proof that every least-favorable law is one-heavy requires a global certificate beyond the KKT crossing argument.  This draft proves the exact pairwise identity and the local perturbation rules, proves the Poissonized and finite-order vector-separable classifications, and states the exact fixed-count active-uniform step as a clear conjectural certificate.  The fixed-count threshold expansion is derived for the one-heavy branch and becomes an unconditional threshold once that active-uniform certificate is supplied.
+
+The distinction matters.  Skorski's theorem characterizes the maximal Good--Turing MSE, up to a uniform $O(t^{-2})$ remainder, by a two-variable Dirac--uniform program.  The present active-uniform proof recovers the same leading program and gives a route to the exact fixed-count theorem.  It does not hide the remaining exact finite-sample step.
+
+\section{Exact fixed-count and Poissonized identities}
+
+For one coordinate set
+\[
+  Y_i=\frac{\ones\{N_i=1\}}{t}-p_i\ones\{N_i=0\}.
+\]
+Then $\widehat M_0-M_0=\sum_iY_i$.
+
+\begin{theorem}[Exact fixed-count pairwise formula]\label{thm:fixed-pairwise}
+For $t\ge2$ and $p\in\Delta_{n-1}$,
+\[
+  R_{n,t}^{\fix}(p)=\sum_{i=1}^n a_t(p_i)
+  +2\sum_{1\le i<j\le n}b_t(p_i,p_j),
+\]
+where
+\[
+  a_t(x)=\frac{x}{t}(1-x)^{t-1}+x^2(1-x)^t,
+\]
+\[
+  b_t(x,y)=xy(1-x-y)^{t-2}\left((x+y)^2-\frac1t\right).
+\]
+For $t=1$ the same formula is read with the obvious direct one-sample convention rather than the displayed exponent $t-2$.
+\end{theorem}
+
+\begin{proof}
+The diagonal term is
+\[
+  \E Y_i^2
+  =\frac{1}{t^2}\Pp(N_i=1)+p_i^2\Pp(N_i=0)
+  =\frac{p_i}{t}(1-p_i)^{t-1}+p_i^2(1-p_i)^t.
+\]
+For $i\ne j$, multinomial probabilities give
+\begin{align*}
+\E Y_iY_j
+&=\frac{1}{t^2}\Pp(N_i=1,N_j=1)
+ -\frac{p_j}{t}\Pp(N_i=1,N_j=0) \\
+&\quad -\frac{p_i}{t}\Pp(N_i=0,N_j=1)
+ +p_ip_j\Pp(N_i=0,N_j=0)  \\
+&=p_ip_j(1-p_i-p_j)^{t-2}
+   \left[\frac{t-1}{t}-2(1-p_i-p_j)+(1-p_i-p_j)^2\right]\\
+&=p_ip_j(1-p_i-p_j)^{t-2}
+   \left((p_i+p_j)^2-\frac1t\right).
+\end{align*}
+Summing diagonal and off-diagonal terms proves the formula.
+\end{proof}
+
+\begin{corollary}[Uniform fixed-count value]\label{cor:uniform-fixed}
+At the uniform law $u_n=(1/n,\ldots,1/n)$,
+\begin{align*}
+  U_{n,t}:=R_{n,t}^{\fix}(u_n)
+  &=\frac1t\left(1-\frac1n\right)^{t-1}
+   +\frac1n\left(1-\frac1n\right)^t \\
+  &\quad +\frac{n-1}{n}\left(1-\frac2n\right)^{t-2}
+      \left(\frac4{n^2}-\frac1t\right).
+\end{align*}
+\end{corollary}
+
+\begin{proof}
+Insert $p_i=1/n$ into Theorem \ref{thm:fixed-pairwise}.  There are $n$ diagonal terms and $n(n-1)/2$ unordered pairs.
+\end{proof}
+
+\begin{theorem}[Exact Poissonized ordinary Good--Turing MSE]\label{thm:poisson-ordinary}
+Under independent Poisson counts $N_i\sim\Pois(tp_i)$,
+\[
+  R_{n,t}^{\Poi}(p)=\frac1{t^2}\sum_{i=1}^n \phi(tp_i),
+  \qquad
+  \phi(z)=z(z+1)e^{-z}.
+\]
+In particular the Poissonized coordinate errors are unbiased and independent.
+\end{theorem}
+
+\begin{proof}
+For $z_i=tp_i$,
+\[
+  \E\left[\frac{\ones\{N_i=1\}}{t}\right]
+  =\frac{z_ie^{-z_i}}{t}=p_ie^{-z_i}
+  =\E[p_i\ones\{N_i=0\}],
+\]
+so $\E Y_i=0$.  Independence gives
+\[
+  R_{n,t}^{\Poi}(p)=\sum_i\E Y_i^2
+  =\sum_i\left(\frac{z_ie^{-z_i}}{t^2}+\frac{z_i^2e^{-z_i}}{t^2}\right)
+  =\frac1{t^2}\sum_i z_i(z_i+1)e^{-z_i}.
+\]
+\end{proof}
+
+\section{Crossing and structured perturbations}
+
+The following two lemmas are the reusable active-uniform tools.  The first is exact for vector-separable objectives.  The second is the corresponding exact local statement for the fixed-count pairwise Good--Turing risk.
+
+\begin{theorem}[Frozen-kernel theorem for vector-separable risks]\label{thm:vector-frozen}
+Let
+\[
+  F(p)=\Psi\left(\sum_i f_1(p_i),\ldots,\sum_i f_M(p_i)\right)
+\]
+with $f_l\in C^2(0,1)$ and $\Psi\in C^2$.  Let $p$ be a regular relative-interior local maximum on a face $A$ of the simplex.  Put
+\[
+  S_l(p)=\sum_{i\in A}f_l(p_i),
+  \qquad
+  \alpha_l=\partial_l\Psi(S(p)).
+\]
+Then there is a scalar $\lambda$ such that every active coordinate satisfies
+\[
+  \sum_{l=1}^M\alpha_l f_l'(p_i)=\lambda .
+\]
+Moreover, if a positive value $x$ occurs at least twice among the active coordinates, then
+\[
+  \sum_{l=1}^M\alpha_l f_l''(x)\le0.
+\]
+If the family $\{1,f_1',\ldots,f_M'\}$ has root-count at most $K$ on $(0,1)$, then every such local maximum has at most $K$ positive active levels.
+\end{theorem}
+
+\begin{proof}
+The Lagrangian on the face is
+\[
+  \mathcal L(p)=\Psi(S(p))-\lambda\left(\sum_{i\in A}p_i-1\right).
+\]
+Stationarity gives the displayed frozen marginal equation.  For the curvature test, choose a nonzero vector $v$ supported on a plateau $P_x=\{i:p_i=x\}$ and satisfying $\sum_{i\in P_x}v_i=0$.  The rank coupling from $\nabla^2\Psi$ contains factors
+\[
+  \sum_{i\in P_x}f_l'(x)v_i=f_l'(x)\sum_{i\in P_x}v_i=0,
+\]
+so it vanishes on the balanced plateau direction.  The second variation is therefore
+\[
+  \left(\sum_l\alpha_l f_l''(x)\right)\sum_{i\in P_x}v_i^2,
+\]
+which must be nonpositive at a local maximum.  The root-count conclusion follows because active levels are roots of one scalar equation.
+\end{proof}
+
+\begin{theorem}[Fixed-count frozen marginal and plateau test]\label{thm:pairwise-frozen}
+Let $R_{n,t}^{\fix}$ be the exact fixed-count risk in Theorem \ref{thm:fixed-pairwise}.  Let $p$ be a regular relative-interior local maximum on a face $A$.  Define
+\[
+  K_i(x;p)=a_t'(x)+2\sum_{j\in A,\ j\ne i}\partial_1b_t(x,p_j).
+\]
+Then there is $\lambda$ such that
+\[
+  K_i(p_i;p)=\lambda,
+  \qquad i\in A.
+\]
+If $p_r=p_s=x$ are two coordinates in the same plateau, then the balanced split
+\[
+  (p_r,p_s)=(x,x)\mapsto (x+\eps,x-\eps)
+\]
+has vanishing first variation and second variation
+\[
+  \eps^2\,Q_t(x;p_{A\setminus\{r,s\}})+O(\eps^3),
+\]
+where
+\[
+  Q_t(x;p_{A\setminus\{r,s\}})
+  =a_t''(x)-2C_t(2x)+2\sum_{j\in A\setminus\{r,s\}}D_t(x,p_j),
+\]
+\[
+  C_t(s)=(1-s)^{t-2}\left(s^2-\frac1t\right),
+\]
+and
+\[
+  D_t(x,y)=\partial_{11}b_t(x,y)-\partial_{12}b_t(x,y).
+\]
+A necessary condition for local maximality is
+\[
+  Q_t(x;p_{A\setminus\{r,s\}})\le0.
+\]
+\end{theorem}
+
+\begin{proof}
+The stationarity equation is the ordinary Lagrange multiplier equation applied to the exact formula of Theorem \ref{thm:fixed-pairwise}.  For the plateau split, the first variation cancels because the two coordinates have the same frozen marginal.  The diagonal part contributes $a_t''(x)\eps^2$.  For the pair $(r,s)$, the sum $p_r+p_s=2x$ is fixed while $p_rp_s=x^2-\eps^2$; hence the second-order contribution is $-2C_t(2x)\eps^2$.  For each outside coordinate $j$, the two pair terms are
+\[
+  2b_t(x+\eps,p_j)+2b_t(x-\eps,p_j),
+\]
+whose second-order change is $2\partial_{11}b_t(x,p_j)\eps^2$.  In the full Hessian form the balanced direction also subtracts the mixed derivative between the two moved coordinates, giving the equivalent displayed $D_t$ expression.  The second-order necessary condition for a local maximum gives the inequality.
+\end{proof}
+
+\begin{remark}[What crossing proves, and what it does not]
+Theorem \ref{thm:pairwise-frozen} is the exact fixed-count replacement for problem-specific algebra.  It shows how any proof of the exact finite-sample active-uniform theorem must proceed: bound the crossings of the frozen marginal and rule out repeated values on positive plateau-curvature branches.  Unlike Theorem \ref{thm:vector-frozen}, the marginal $K_i$ still depends on the other active coordinates; this is the obstruction that prevents the short vector-separable proof from being a complete exact fixed-count global proof by itself.
+\end{remark}
+
+\section{GT1: audited active-uniform proof of the Skorski extremizer}
+
+Skorski's leading approximation may be written in a form that exposes the active-uniform structure.  Put $z_i=tp_i$ and
+\[
+  \phi(z)=z(z+1)e^{-z},
+  \qquad
+  \psi(z)=ze^{-z}.
+\]
+At the $t^{-1}$ scale of the maximal risk, the Skorski approximation is
+\[
+  t R_{n,t}^{\fix}(p)
+  =\frac1t\sum_i\phi(z_i)-\left(\frac1t\sum_i\psi(z_i)\right)^2+O(t^{-1}),
+  \qquad \sum_i z_i=t.
+\]
+The $O(t^{-1})$ remainder corresponds to $O(t^{-2})$ in the original MSE.
+
+\begin{definition}[Leading Skorski functional]
+For an alphabet bound $m$ and sample size $t$, define
+\[
+  \mathcal A_t(z)=\frac1t\sum_{i=1}^m\phi(z_i)
+      -\left(\frac1t\sum_{i=1}^m\psi(z_i)\right)^2,
+  \qquad
+  z_i\ge0,\\quad \sum_{i=1}^m z_i=t.
+\]
+\end{definition}
+
+\begin{theorem}[Frozen equation for the leading Skorski functional]\label{thm:skorski-frozen}
+Let $z$ be a regular relative-interior local maximum of $\mathcal A_t$.  Put
+\[
+  B=\frac1t\sum_i\psi(z_i).
+\]
+Then every active coordinate satisfies
+\[
+  \phi'(z_i)-2B\psi'(z_i)=\lambda,
+\]
+or equivalently
+\[
+  \bigl(1+z_i-z_i^2-2B(1-z_i)\bigr)e^{-z_i}=\lambda.
+\]
+Any repeated active value $z=x$ must satisfy
+\[
+  \phi''(x)-2B\psi''(x)\le0.
+\]
+Consequently every regular local maximizer has bounded finite-level complexity; more precisely the active levels are zeros of an exponential-quadratic crossing equation.
+\end{theorem}
+
+\begin{proof}
+This is Theorem \ref{thm:vector-frozen} with
+\[
+  \Psi(A,C)=A-C^2,
+  \qquad A=\frac1t\sum_i\phi(z_i),
+  \qquad C=\frac1t\sum_i\psi(z_i),
+\]
+where the harmless factors $1/t$ are absorbed into $\lambda$.  The displayed form follows from
+\[
+  \phi'(z)=(1+z-z^2)e^{-z},
+  \qquad
+  \psi'(z)=(1-z)e^{-z}.
+\]
+The repeated-level condition follows from the balanced plateau perturbation.
+\end{proof}
+
+\begin{proposition}[Dirac--uniform two-variable reduction at the leading scale]\label{prop:dirac-uniform-program}
+Assume that the active finite levels selected by the frozen equation in Theorem \ref{thm:skorski-frozen} reduce to one repeated finite light level $c>0$ and a possible reservoir level whose scaled mass tends to infinity.  If the total probability weight of the light level is $w$, then the leading value is
+\[
+  \alpha(w,c)=w(1+c)e^{-c}-(we^{-c})^2,
+\]
+with constraints
+\[
+  0\le w\le1,
+  \qquad
+  w\le \frac{m}{t}c.
+\]
+Conversely every feasible pair $(w,c)$ is realized, up to $o(1)$ in the leading scale, by a distribution that is uniform on approximately $wt/c$ light symbols of mass $c/t$ and puts the remaining mass $1-w$ on one reservoir symbol.
+\end{proposition}
+
+\begin{proof}
+If $k$ light symbols have scaled mass $c$, their total probability weight is $w=kc/t$.  Their contribution to $tR$ is
+\[
+  \frac{k}{t}\phi(c)-\left(\frac{k}{t}\psi(c)\right)^2
+  =w(1+c)e^{-c}-(we^{-c})^2.
+\]
+A reservoir with scaled mass tending to infinity contributes exponentially little to both $\phi$ and $\psi$.  The alphabet bound $k\le m$ is exactly $w/c\le m/t$.  The converse construction rounds $k=wt/c$ to a nearby integer; the rounding error is lower order at the leading scale.
+\end{proof}
+
+\begin{remark}[Relation with Skorski's theorem]
+Skorski's theorem proves that maximizing the leading two-variable program in Proposition \ref{prop:dirac-uniform-program}, with a uniform $O(t^{-2})$ MSE error, gives the worst fixed-sample Good--Turing MSE for every sample size and alphabet bound.  The active-uniform contribution here is a conceptual replacement for the original problem-specific algebra: the exponential-quadratic frozen equation limits crossings, and plateau splits rule out repeated convex-branch levels.  A completely self-contained exact finite-sample proof would still need to close the pairwise fixed-count certificate described in Theorem \ref{thm:pairwise-frozen}.
+\end{remark}
+
+\begin{conjecture}[Exact fixed-count active-uniform certificate]\label{conj:exact-active-uniform}
+For every $n$ and $t\ge2$, every global maximizer of the exact fixed-count risk $R_{n,t}^{\fix}$ over the $n$-simplex is, after deleting zero coordinates and permuting coordinates, of Dirac--uniform form
+\[
+  (\underbrace{x,\ldots,x}_{k\text{ times}},1-kx),
+  \qquad 0\le x\le1/k.
+\]
+Equivalently, the crossing-plus-plateau conditions of Theorem \ref{thm:pairwise-frozen} admit no stable global stratum with two different repeated light levels.
+\end{conjecture}
+
+\begin{remark}[Why this conjecture is the exact GT1 endpoint]
+Conjecture \ref{conj:exact-active-uniform} is the finite-sample analogue of the leading Skorski reduction.  It is also the missing piece needed to turn the one-heavy threshold expansion of Section \ref{sec:fixed-threshold} into a fully unconditional exact fixed-count phase theorem.
+\end{remark}
+
+\section{GT2: fixed-count analogue of the Poissonized threshold}\label{sec:fixed-threshold}
+
+We now analyze the fixed-count one-heavy branch.  Let
+\[
+  p=(\underbrace{x,\ldots,x}_{n-1\text{ times}},1-(n-1)x),
+  \qquad 0\le x\le\frac1n,
+\]
+and set
+\[
+  c=tx.
+\]
+In the transition window the heavy coordinate has scaled mass of order $\sqrt n$.  All risk terms involving the heavy coordinate are therefore exponentially small.  The algebraic expansion is governed by the exact light-light surrogate below.
+
+\begin{definition}[Fixed-count light surrogate]\label{def:fixed-surrogate}
+For real $t$ and $c$ define
+\begin{align*}
+  S_{n,t}(c)
+  &=\frac{n-1}{t^2}\left(1-\frac ct\right)^{t-1}
+      \left[c+c^2\left(1-\frac ct\right)\right] \\
+  &\quad +\frac{(n-1)(n-2)c^2}{t^3}
+     \left(1-\frac{2c}{t}\right)^{t-2}
+      \left(\frac{4c^2}{t}-1\right).
+\end{align*}
+Let $U_{n,t}$ denote the exact uniform value from Corollary \ref{cor:uniform-fixed}.
+\end{definition}
+
+\begin{definition}[Surrogate branch crossing]\label{def:T-hat}
+Let $(\widehat T_n,\widehat c_n)$ be the solution in the window
+\[
+  t=u_0n+O(\sqrt n),
+  \qquad c=u_0+O(n^{-1/2}),
+\]
+of
+\[
+  \partial_c S_{n,t}(c)=0,
+  \qquad
+  S_{n,t}(c)=U_{n,t}.
+\]
+\end{definition}
+
+\begin{lemma}[Leading fixed-count equations]\label{lem:leading-u0}
+Let $t/n\to u$ and $c\to c_0$.  Then
+\[
+  n S_{n,t}(c)\to
+  A(c,u):=\frac{c(1+c)}{u^2}e^{-c}-\frac{c^2}{u^3}e^{-2c},
+\]
+while
+\[
+  n U_{n,t}\to
+  A(u,u)=\left(1+\frac1u\right)e^{-u}-\frac1u e^{-2u}.
+\]
+The leading equality $A(c,u)=A(u,u)$ is automatically satisfied at $c=u$.  The leading stationarity condition $A_c(u,u)=0$ is equivalent to
+\[
+  e^u(u^2-u-1)=2(u-1).
+\]
+This equation has a unique root $u_0>1$:
+\[
+  u_0=1.7282792168070665375\ldots .
+\]
+\end{lemma}
+
+\begin{proof}
+The limits follow from Definition \ref{def:fixed-surrogate} and Corollary \ref{cor:uniform-fixed} using
+$(1-a/n)^{un+O(\sqrt n)}\to e^{-au}$.  Differentiating $A(c,u)$ gives
+\[
+  A_c(c,u)=\frac{e^{-c}}{u^2}(1+c-c^2)
+        +\frac{2c(c-1)}{u^3}e^{-2c}.
+\]
+At $c=u$ this becomes
+\[
+  \frac{e^{-u}}{u^2}(1+u-u^2)+\frac{2(u-1)}{u^2}e^{-2u}.
+\]
+Setting it to zero gives the displayed equation.  Its left side is negative just above $1$ and positive for large $u$, and a direct derivative check shows uniqueness on $(1,\infty)$.
+\end{proof}
+
+\begin{theorem}[Full fixed-count surrogate expansion]\label{thm:fixed-expansion}
+The solution $(\widehat T_n,\widehat c_n)$ of Definition \ref{def:T-hat} exists uniquely for all sufficiently large $n$ and admits a complete expansion in descending half-integer powers of $n$.  The threshold component is
+\[
+  \boxed{
+  \widehat T_n
+  =u_0 n+\sigma n^{1/2}+\beta_0+\beta_1 n^{-1/2}+\beta_2 n^{-1}+O(n^{-3/2})}
+\]
+with
+\[
+  \sigma=1.8042321434270760328\ldots,
+\]
+\[
+  \beta_0=-0.6299873471173030318\ldots,
+\]
+\[
+  \beta_1=-1.0835640157919605587\ldots,
+  \qquad
+  \beta_2=0.7040866491233229724\ldots .
+\]
+The light scaled mass has expansion
+\[
+\begin{aligned}
+  \widehat c_n={}&u_0-0.1221679803818028025\,n^{-1/2}
+       -1.3672297895721218474\,n^{-1}\\
+       &{}+1.2212456103614094740\,n^{-3/2}
+       +O(n^{-2}).
+\end{aligned}
+\]
+All further coefficients are determined recursively by the two equations in Definition \ref{def:T-hat}.
+\end{theorem}
+
+\begin{proof}
+Put $\eps=n^{-1/2}$ and substitute
+\[
+  t=u_0\eps^{-2}+\sigma\eps^{-1}+\beta_0+\beta_1\eps+\beta_2\eps^2+\cdots,
+\]
+\[
+  c=u_0+c_1\eps+c_2\eps^2+c_3\eps^3+c_4\eps^4+\cdots
+\]
+into
+\[
+  n\bigl(S_{n,t}(c)-U_{n,t}\bigr)=0,
+  \qquad
+  n\partial_cS_{n,t}(c)=0.
+\]
+The expansions of the factors $(1-c/t)^{t-1}$, $(1-2c/t)^{t-2}$, $(1-1/n)^t$ and $(1-2/n)^{t-2}$ are ordinary Taylor expansions of logarithms and exponentials in the parameter $\eps$.  The order $\eps^0$ equations are exactly Lemma \ref{lem:leading-u0}.  The order $\eps^1$ equations give a linear relation between $c_1$ and $\sigma$.  The next nonzero equality equation is quadratic in $\sigma$; the positive root is the displayed value.  At every later order the Jacobian with respect to the next pair of unknown coefficients is nonsingular, because the Hessian of the leading two-equation system at $(u_0,u_0)$ has nonzero transverse determinant.  This proves existence, uniqueness in the stated window, and the recursive expansion.  Carrying out the coefficient comparison gives the displayed constants.
+\end{proof}
+
+\begin{remark}[Coefficient audit]
+The coefficient $\beta_2$ is $0.7040866491\ldots$.  Rounded values such as $0.70409$ are harmless, but the longer value above is the one obtained from the exact Taylor recursion and from independent high-$n$ numerical solves of the two defining equations.
+\end{remark}
+
+\begin{lemma}[Exponential smallness of heavy-coordinate terms]\label{lem:heavy-small}
+Let $t=u_0n+O(\sqrt n)$ and $c=u_0+O(n^{-1/2})$.  On the one-heavy curve $x=c/t$, the omitted terms in $R_{n,t}^{\fix}$ that involve the heavy coordinate are
+\[
+  O\left(n^C e^{-\kappa\sqrt n}\right)
+\]
+for some constants $C,\kappa>0$.  Hence they do not affect any algebraic coefficient in Theorem \ref{thm:fixed-expansion}.
+\end{lemma}
+
+\begin{proof}
+The heavy mass is
+\[
+  b=1-(n-1)c/t.
+\]
+At the surrogate crossing, $t-(n-1)c=\sigma\sqrt n+O(1)$, so
+\[
+  1-b=(n-1)c/t=1-\Theta(n^{-1/2}).
+\]
+The diagonal heavy term contains powers of $1-b$, and light-heavy pair terms contain powers of $1-x-b=(n-2)c/t=1-\Theta(n^{-1/2})$.  Raising these quantities to powers $t+O(1)=\Theta(n)$ gives $e^{-\kappa\sqrt n}$, up to polynomial prefactors.
+\end{proof}
+
+\begin{assumption}[One-heavy global branch for fixed-count GT]\label{assump:one-heavy-global}
+For all sufficiently large $n$ in the fixed-count Good--Turing MSE problem, the first nonuniform global competitor to the uniform distribution is the one-heavy branch
+\[
+  p=(x,\ldots,x,1-(n-1)x),
+  \qquad 0\le x\le1/n,
+\]
+with a unique active local maximizer near $x=\widehat c_n/\widehat T_n$.
+\end{assumption}
+
+\begin{theorem}[Conditional true fixed-count branch threshold]\label{thm:true-fixed-conditional}
+Under Assumption \ref{assump:one-heavy-global}, let $T_n^\star$ be the real fixed-count crossing at which the optimal one-heavy branch ties the uniform value.  Then
+\[
+  T_n^\star=\widehat T_n+O\left(n^C e^{-\kappa\sqrt n}\right)
+\]
+for constants $C,\kappa>0$.  Consequently $T_n^\star$ has the same full algebraic expansion as $\widehat T_n$ in Theorem \ref{thm:fixed-expansion}.
+\end{theorem}
+
+\begin{proof}
+By Lemma \ref{lem:heavy-small}, the exact one-heavy branch value differs from $S_{n,t}(c)$ by an exponentially small quantity, uniformly in a fixed critical window.  At the crossing, the derivative of the logarithmic uniform-versus-branch comparison is of polynomial order $n^{-3/2}$, as in the leading saddle calculation.  Therefore an exponentially small branch-value perturbation moves the crossing by at most a polynomial factor times $e^{-\kappa\sqrt n}$.  The expansion follows from Theorem \ref{thm:fixed-expansion}.
+\end{proof}
+
+\begin{definition}[Exact branch value and strict integer threshold]
+Let
+\[
+  B_{n,t}=\max_{0\le x\le1/n}R_{n,t}^{\fix}(x,\ldots,x,1-(n-1)x)
+\]
+and
+\[
+  \tau_n^>=\min\{t\in\N:B_{n,t}>U_{n,t}\}.
+\]
+\end{definition}
+
+\begin{theorem}[Two-candidate integer rule]\label{thm:integer-rule}
+Assume the one-heavy global branch hypothesis and the real-crossing localization of Theorem \ref{thm:true-fixed-conditional}.  Let
+\[
+  m_n=\lfloor\widehat T_n\rfloor.
+\]
+Then, for all sufficiently large $n$,
+\[
+  \tau_n^>\in\{m_n,m_n+1\}.
+\]
+More precisely,
+\[
+  \boxed{
+  \tau_n^>=
+  \begin{cases}
+  m_n, & B_{n,m_n}>U_{n,m_n},\\[1mm]
+  m_n+1, & B_{n,m_n}\le U_{n,m_n}.
+  \end{cases}}
+\]
+The comparison at $m_n$ is one-dimensional and can be certified by rational interval arithmetic: bracket the unique active critical point of the one-heavy curve and compare rational upper and lower bounds for $B_{n,m_n}$ with the rational value $U_{n,m_n}$.
+\end{theorem}
+
+\begin{proof}
+The exact crossing differs from $\widehat T_n$ by less than one for all sufficiently large $n$.  Therefore the first integer strictly to the right of the true crossing is either $\lfloor\widehat T_n\rfloor$ or $\lfloor\widehat T_n\rfloor+1$.  The displayed rule is the exact definition of which side of the crossing the lower candidate occupies.  The rational certification follows because, for fixed integer $t$, the one-heavy risk is a polynomial/rational expression in $x$ and powers $(1-x)^t$, $(1-2x)^t$, and $(1-(n-1)x)^t$ with integer exponents; monotonicity on a sufficiently small rational bracket gives rational upper and lower bounds.
+\end{proof}
+
+\section{The Poissonized ordinary GT phase diagram}
+
+The Poissonized ordinary Good--Turing MSE is exactly separable after scaling $z_i=tp_i$:
+\[
+  R_{n,t}^{\Poi}(p)=\frac1{t^2}\sum_i\phi(z_i),
+  \qquad \sum_i z_i=t,
+  \qquad \phi(z)=z(z+1)e^{-z}.
+\]
+Let
+\[
+  \rho=\frac{1+\sqrt5}{2}.
+\]
+Then
+\[
+  \phi'(z)=(1+z-z^2)e^{-z},
+  \qquad
+  \phi''(z)=z(z-3)e^{-z}.
+\]
+
+\begin{theorem}[Poissonized ordinary GT phase diagram]\label{thm:poisson-phase}
+For each fixed $n\ge2$ there is a unique threshold $\Theta_n$ such that the uniform vector $z_i=t/n$ is globally optimal for $0<t\le\Theta_n$, and for $t>\Theta_n$ the unique global maximizer, up to permutation, is one-heavy:
+\[
+  z=(a,\ldots,a,b),
+  \qquad \rho<a<3<b.
+\]
+The threshold has expansion
+\[
+  \Theta_n
+  =\rho n+\gamma\sqrt n+\beta+\chi n^{-1/2}+O(n^{-1}),
+\]
+where
+\[
+  \gamma=\sqrt{2+\frac{4\sqrt5}{5}},
+  \qquad
+  \beta=\frac25+\frac{2\sqrt5}{15},
+\]
+\[
+  \chi=\frac{(40\sqrt2+31\sqrt{10})\sqrt{5+2\sqrt5}}{900}.
+\]
+Numerically,
+\[
+  \Theta_n
+  =1.6180339887\,n+1.9464979789\sqrt n
+  +0.6981423970+0.5286747319 n^{-1/2}+O(n^{-1}).
+\]
+\end{theorem}
+
+\begin{proof}
+The active-uniform theorem for the separable kernel $\phi$ applies because $\phi'$ decreases on $(0,3)$ and increases on $(3,\infty)$, while repeated values in the convex branch $z>3$ are forbidden by the split perturbation.  Thus every global maximizer is uniform or one-heavy.
+
+On a one-heavy stationary branch the light and heavy coordinates satisfy
+\[
+  \phi'(a)=\phi'(b),
+  \qquad \rho<a<3<b.
+\]
+For each $a\in(\rho,3)$ there is a unique such $b=b(a)>3$ because
+\[
+  \log(-\phi'(z))=\log(z^2-z-1)-z
+\]
+is increasing on $(\rho,3)$ and decreasing on $(3,\infty)$.  The branch value is
+\[
+  (n-1)\phi(a)+\phi(b),
+  \qquad t=(n-1)a+b.
+\]
+Along the local-maximum branch, the derivative of the branch value with respect to $t$ is $\phi'(a)$, whereas the derivative of the uniform value $n\phi(t/n)$ is $\phi'(t/n)$.  Since $a<t/n<b$ and $\phi'$ is decreasing on the relevant light interval, the branch excess over uniform is strictly increasing along the active branch.  It is negative at the fold and positive as $a\downarrow\rho$ because $b\to\infty$ and the branch tends to $(n-1)\phi(\rho)>0$ while the uniform value tends to zero.  Hence there is exactly one crossing.
+
+The surrogate crossing keeps the $n-1$ light masses at the maximizer $\rho$ and ignores the exponentially small heavy contribution:
+\[
+  n\phi(\widehat\Theta_n/n)=(n-1)\phi(\rho).
+\]
+At the true crossing the heavy coordinate is $\Theta_n-(n-1)\rho=\Theta(\sqrt n)$, so its contribution is exponentially small in $\sqrt n$.  Thus $\Theta_n$ and $\widehat\Theta_n$ have the same algebraic expansion.  Substituting
+\[
+  \widehat\Theta_n/n=\rho+\gamma n^{-1/2}+\beta n^{-1}+\chi n^{-3/2}+\cdots
+\]
+into
+\[
+  \log\frac{\phi(\widehat\Theta_n/n)}{\phi(\rho)}=\log\left(1-\frac1n\right)
+\]
+and comparing powers of $n^{-1/2}$ gives the displayed coefficients.
+\end{proof}
+
+\section{GT3: generalized GT and smoothed frequency estimators}
+
+We formulate the classification for estimators whose coordinate contribution is a fixed function of the Poisson count.  This includes ordinary Good--Turing and finite-order generalized Good--Turing rules.  It includes smoothed frequency rules only when the smoothing weights are fixed in advance; fully data-dependent Simple Good--Turing switching/regression is not vector-separable and is listed as an open extension.
+
+\subsection{Fixed-weight generalized estimators under Poissonization}
+
+Let $N\sim\Pois(z)$.  Fix a sequence $\beta=(\beta_0,\beta_1,\ldots)$ and consider
+\[
+  \widehat M_\beta=\frac1t\sum_i \beta_{N_i}.
+\]
+For one coordinate the scaled error is
+\[
+  W_z=\beta_N-z\ones\{N=0\}.
+\]
+Define
+\[
+  B_\beta(z)=\sum_{r\ge0}\beta_r\frac{z^r}{r!},
+\]
+\[
+  E_\beta(z)=\E W_z=e^{-z}\bigl(B_\beta(z)-z\bigr),
+\]
+\[
+  D_\beta(z)=(\beta_0-z)^2+\sum_{r\ge1}\beta_r^2\frac{z^r}{r!},
+\]
+\[
+  V_\beta(z)=\Var(W_z)=e^{-z}D_\beta(z)-E_\beta(z)^2.
+\]
+
+\begin{theorem}[Poissonized generalized GT MSE is vector-separable]\label{thm:gen-vector}
+Under independent Poisson counts,
+\[
+  t^2\E(\widehat M_\beta-M_0)^2
+  =\sum_i V_\beta(z_i)+\left(\sum_iE_\beta(z_i)\right)^2,
+  \qquad z_i=tp_i,
+  \quad \sum_i z_i=t.
+\]
+At any regular relative-interior local maximum, with
+\[
+  \mathcal B=\sum_iE_\beta(z_i),
+\]
+all positive active levels solve
+\[
+  V_\beta'(z)+2\mathcal B E_\beta'(z)=\lambda.
+\]
+An inactive zero level must satisfy
+\[
+  V_\beta'(0+)+2\mathcal B E_\beta'(0+)\le\lambda,
+\]
+and any repeated positive active level must satisfy
+\[
+  V_\beta''(z)+2\mathcal B E_\beta''(z)\le0.
+\]
+\end{theorem}
+
+\begin{proof}
+Independence gives
+\[
+  \E\left(\sum_i W_{z_i}\right)^2
+  =\sum_i\Var(W_{z_i})+\left(\sum_i\E W_{z_i}\right)^2.
+\]
+The factor $t^{-2}$ converts the scaled error to the original error.  The KKT equation, boundary inequality, and repeated-level curvature condition are Theorem \ref{thm:vector-frozen} and its boundary version applied to the vector-separable functional
+\[
+  \Psi(A,B)=A+B^2,
+  \qquad A=\sum_iV_\beta(z_i),\quad B=\sum_iE_\beta(z_i).
+\]
+\end{proof}
+
+\begin{corollary}[Finite-order root-count bound]\label{cor:finite-order-root}
+Suppose $\beta_r=0$ for $r>L$ and put $D=\max\{L,2\}$.  Then every regular Poissonized least-favorable law for $\widehat M_\beta$ has at most
+\[
+  3D+2
+\]
+positive active levels.  Repeated levels can occur only on concave branches of the frozen kernel
+\[
+  z\mapsto V_\beta(z)+2\mathcal B E_\beta(z)-\lambda z.
+\]
+\end{corollary}
+
+\begin{proof}
+For finite $L$, $B_\beta$ is a polynomial of degree at most $L$.  The frozen derivative
+\[
+  V_\beta'(z)+2\mathcal B E_\beta'(z)-\lambda
+\]
+belongs to the exponential-polynomial span
+\[
+  \operatorname{span}\{1, z^q e^{-z}:0\le q\le D,
+  z^q e^{-2z}:0\le q\le 2D\}.
+\]
+This is an extended Chebyshev family on compact intervals of $(0,\infty)$, of dimension $3D+3$.  A nonzero member has at most $3D+2$ zeros.  The rest follows from Theorem \ref{thm:gen-vector}.
+\end{proof}
+
+\begin{corollary}[Ordinary Good--Turing]\label{cor:ordinary-gt-gen}
+For ordinary Good--Turing, $\beta_1=1$ and $\beta_r=0$ otherwise.  Then $E_\beta\equiv0$ and
+\[
+  V_\beta(z)=z(z+1)e^{-z}=\phi(z).
+\]
+Thus the Poissonized generalized theorem reduces exactly to Theorem \ref{thm:poisson-phase}.
+\end{corollary}
+
+\subsection{Smoothed frequency estimators}
+
+A deterministic smoothed frequency estimator has the same form as $\widehat M_\beta$ with a fixed sequence $\beta_r$.  If the exponential generating function $B_\beta(z)$ belongs to a finite-dimensional Chebyshev or exponential-polynomial class, the preceding proof gives a finite root-count classification with the corresponding dimension in place of $3D+2$.
+
+\begin{remark}[Data-dependent Simple Good--Turing]
+The classical Gale--Sampson Simple Good--Turing method estimates smoothed frequency-of-frequency values from the whole sample and switches between raw and smoothed estimates.  Because the weights are then random functions of the full occupancy profile, the exact MSE is not a fixed vector-separable functional of the coordinates.  A least-favorable classification for the fully data-dependent SGT rule requires a separate empirical-process or conditioning argument.  The fixed-weight theorem above is therefore the correct audited scope of the current method.
+\end{remark}
+
+\subsection{De-Poissonization}
+
+For finite-order rules the fixed-count MSE again has only pairwise dependence, because the square of the total error contains only one- and two-coordinate terms.  The joint multinomial probabilities are
+\[
+  \Pp(N_i=r,N_j=s)=\frac{t!}{r!s!(t-r-s)!}
+  p_i^r p_j^s(1-p_i-p_j)^{t-r-s}.
+\]
+
+\begin{theorem}[De-Poissonization under strict nondegeneracy]\label{thm:depoisson}
+Fix a finite-order estimator $\beta$ and a sequence of Poissonized problems whose scaled least-favorable laws $z^{\star}$ are strict and nondegenerate maximizers inside one frozen-kernel stratum.  Assume all positive non-reservoir scaled masses remain in a compact subset of $(0,\infty)$ and all reservoir masses, if present, are separated by $\gg\sqrt t$.  Then the fixed-count least-favorable laws have the same active-level stratum for all sufficiently large $t$, and their non-reservoir scaled levels differ from the Poissonized levels by $O(t^{-1})$ after the first de-Poissonization correction.  If two Poissonized strata tie, the fixed-count model selects among them by the next coefficient in the multinomial-to-Poisson expansion.
+\end{theorem}
+
+\begin{proof}
+For fixed $r,s$ and $p_i=z_i/t$, $p_j=z_j/t$ with $z_i,z_j$ in a compact set,
+\[
+  \Pp_{\fix}(N_i=r,N_j=s)
+  =\Pp_{\Poi}(N_i=r)\Pp_{\Poi}(N_j=s)
+   \left(1+O(t^{-1})\right),
+\]
+uniformly on compact sets.  The same expansion holds after differentiating a bounded number of times with respect to the scaled variables.  Thus the fixed-count risk and its derivatives converge in $C^2$ to the Poissonized risk on every compact non-reservoir stratum, with an asymptotic expansion in powers of $t^{-1}$.  Strictness and nondegeneracy allow the implicit-function theorem to continue the maximizer and preserve the active-level pattern.  Reservoir terms are exponentially small by the same estimate as Lemma \ref{lem:heavy-small}.  When the leading Poissonized values tie, the first nonzero correction decides the fixed-count selection.
+\end{proof}
+
+\begin{remark}[GT2 as de-Poissonized tie-breaking]
+The ordinary Good--Turing threshold is exactly this phenomenon.  Under Poissonization the covariance term is absent and the threshold is governed by the golden-ratio point $\rho$.  In fixed-count sampling, the negative light-light covariance term survives at leading order and moves the constant from $\rho=1.618\ldots$ to $u_0=1.728\ldots$.
+\end{remark}
+
+\section{Related open problems, conjectures, and connections}
+
+\begin{problem}[Close the exact fixed-count active-uniform proof]
+Prove Conjecture \ref{conj:exact-active-uniform} directly from Theorem \ref{thm:pairwise-frozen}.  A plausible route is: first prove a finite crossing bound for the frozen marginal $K_i$ on each face; then use plateau splits and block contractions to eliminate two repeated light levels; finally handle boundary supports by the one-sided KKT inequality.
+\end{problem}
+
+\begin{problem}[Certified integer thresholds]
+Implement a rational interval-arithmetic certificate for the one-dimensional comparison in Theorem \ref{thm:integer-rule}.  The certificate should bracket the active critical point of the one-heavy curve, compare $B_{n,m_n}$ with $U_{n,m_n}$ exactly, and record possible rare resonances where $\widehat T_n$ is exponentially close to an integer.
+\end{problem}
+
+\begin{problem}[Fully data-dependent Simple Good--Turing]
+Extend Theorem \ref{thm:gen-vector} to the actual Gale--Sampson estimator, where the smoothing curve and switching rule are estimated from the whole frequency-of-frequency profile.  One possible route is to condition on the profile-estimated smoothing parameters and then control the extra profile-dependence by stability estimates.
+\end{problem}
+
+\begin{conjecture}[Finite-level least-favorable laws beyond finite order]
+Let $B_\beta$ be an entire function in a finite Chebyshev closure generated by exponentials and polynomials.  Then every regular Poissonized least-favorable law for the corresponding fixed-weight smoothed estimator has finitely many active levels, bounded by the Chebyshev dimension of the frozen family $\{1,V_\beta',E_\beta'\}$.
+\end{conjecture}
+
+\begin{conjecture}[Fixed-count persistence without strictness]
+Even at degenerate Poissonized ties, fixed-count least-favorable laws are limits of finite-level frozen-kernel strata.  The only possible changes under de-Poissonization are stratum selection, level collision, support activation, and reservoir creation.
+\end{conjecture}
+
+\begin{remark}[Connection with the accompanying active-uniform missing-mass program]
+The same mechanism appears throughout the accompanying missing-mass draft: a dual or frozen one-dimensional marginal equation controls crossings, while balanced plateau perturbations rule out repeated values in convex branches.  In entropy-constrained missing mass, the entropy multiplier deforms the marginal by a logarithmic term.  In Kelly-type active-support problems, dual variables determine which coordinates are active.  In MDS/storage-style allocation problems, equalized active coordinates and one or more reservoirs play the same role as light atoms and heavy atoms here.  The present Good--Turing MSE problem is useful because it shows exactly where vector-separability suffices and where fixed-count pair interactions require additional structured perturbations.
+\end{remark}
+
+\section*{Audit checklist}
+
+\begin{center}
+\scriptsize
+\begin{tabular}{p{0.22\linewidth}p{0.52\linewidth}p{0.13\linewidth}}
+\toprule
+Claim & Status in this draft & Label \\
+\midrule
+Exact fixed-count MSE formula & Proved from multinomial probabilities & Theorem \ref{thm:fixed-pairwise} \\
+Poissonized ordinary GT MSE & Proved; separable kernel $\phi(z)$ & Theorem \ref{thm:poisson-ordinary} \\
+Crossing plus plateau perturbations & Proved for vector-separable risks and fixed-count local pairwise risk & Theorems \ref{thm:vector-frozen}, \ref{thm:pairwise-frozen} \\
+Skorski leading Dirac--uniform reduction & Recovered as an active-uniform leading program; exact finite-sample closure stated separately & Proposition \ref{prop:dirac-uniform-program} \\
+Exact fixed-count one-heavy theorem & Not hidden; stated as the finite-sample certificate still to close & Conjecture \ref{conj:exact-active-uniform} \\
+Fixed-count threshold expansion & Proved for the one-heavy light surrogate; true branch follows under the active-uniform/global-branch certificate & Theorems \ref{thm:fixed-expansion}, \ref{thm:true-fixed-conditional} \\
+Integer rounding rule & Exact two-candidate rule conditional on the single-branch crossing & Theorem \ref{thm:integer-rule} \\
+Generalized GT least-favorable laws & Proved under Poissonization for fixed-weight finite-order estimators & Theorem \ref{thm:gen-vector}, Corollary \ref{cor:finite-order-root} \\
+Smoothed GT & Covered for deterministic fixed smoothing weights; data-dependent SGT left open & Section 7 \\
+De-Poissonization & Proved under strictness/nondegeneracy and compact light-scale assumptions & Theorem \ref{thm:depoisson} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+
+\bibitem{Good1953}
+I. J. Good.
+\newblock The population frequencies of species and the estimation of population parameters.
+\newblock \emph{Biometrika}, 40(3--4):237--264, 1953.
+
+\bibitem{GaleSampson1995}
+W. A. Gale and G. Sampson.
+\newblock Good--Turing frequency estimation without tears.
+\newblock \emph{Journal of Quantitative Linguistics}, 2(3):217--237, 1995.
+
+\bibitem{McAllesterSchapire2000}
+D. A. McAllester and R. E. Schapire.
+\newblock On the convergence rate of Good--Turing estimators.
+\newblock In \emph{Proceedings of COLT}, pages 1--6, 2000.
+
+\bibitem{BerendKontorovich2012}
+D. Berend and A. Kontorovich.
+\newblock The missing mass problem.
+\newblock \emph{Statistics and Probability Letters}, 82(6):1102--1110, 2012.
+
+\bibitem{Skorski2021}
+M. Skorski.
+\newblock Mean-squared accuracy of Good--Turing estimator.
+\newblock arXiv:2104.07029, 2021.
+
+\bibitem{Painsky2022}
+A. Painsky.
+\newblock Convergence guarantees for the Good--Turing estimator.
+\newblock \emph{Journal of Machine Learning Research}, 23:1--37, 2022.
+
+\bibitem{Painsky2023}
+A. Painsky.
+\newblock Generalized Good--Turing improves missing mass estimation.
+\newblock \emph{Journal of the American Statistical Association}, 118(543):1890--1899, 2023.
+
+\end{thebibliography}
+
+\end{document}
